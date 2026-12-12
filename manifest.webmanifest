@@ -1,0 +1,1 @@
+{"background_color":"#f5f7fa","display":"standalone","icons":[{"sizes":"192x192","src":"icon-192.png","type":"image/png"},{"sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"ko","name":"MES 폰뷰어 알람","scope":"./","short_name":"MES 알람","start_url":"./push.html","theme_color":"#1565c0"}

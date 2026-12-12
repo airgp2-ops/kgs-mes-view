@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>MES 폰뷰어 알람 등록</title>
+<link rel='manifest' href='manifest.webmanifest'>
+<link rel='apple-touch-icon' href='apple-touch-icon.png'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='default'>
+<meta name='apple-mobile-web-app-title' content='MES 알람'>
+<style>
+body{font-family:-apple-system,'Malgun Gothic',sans-serif;margin:0;padding:18px 14px;background:#f5f7fa;color:#222;line-height:1.6}
+h1{font-size:20px;margin:4px 0 10px}
+.card{background:#fff;border:1px solid #d9dee7;border-radius:10px;padding:14px;margin:12px 0}
+ol{margin:6px 0;padding-left:22px}
+button{display:block;width:100%;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#1565c0;color:#fff;margin:10px 0}
+button.sub{background:#fff;color:#1565c0;border:2px solid #1565c0}
+textarea{width:100%;height:130px;font-size:11px;box-sizing:border-box;border:1px solid #d9dee7;border-radius:8px;padding:8px}
+#status{font-weight:700}
+a.viewer{display:block;text-align:center;padding:12px;font-size:16px;font-weight:700;color:#1565c0}
+.small{color:#666;font-size:13px}
+</style></head><body>
+<h1>MES 폰뷰어 알람 등록</h1>
+<div class='card'>
+<b>등록 순서 (iPhone)</b>
+<ol>
+<li>Safari로 이 페이지를 연다</li>
+<li>공유 버튼 → <b>홈 화면에 추가</b></li>
+<li>홈 화면의 <b>MES 알람</b> 아이콘으로 실행한다</li>
+<li>아래 <b>알림 구독하기</b>를 누르고 알림을 허용한다</li>
+<li>구독 정보가 나오면 <b>복사</b>해서 한 번 전달한다</li>
+</ol>
+<div class='small'>알림 본문에는 상세 내용이 들어가지 않고 "새 알람"만 표시됩니다. 탭하면 해당 뷰어 페이지가 열립니다.</div>
+</div>
+<div class='card'>
+<div id='status'>상태 확인 중…</div>
+<button id='subscribe'>알림 구독하기</button>
+<textarea id='sub' readonly placeholder='구독 정보(JSON)가 여기에 표시됩니다'></textarea>
+<button id='copy' class='sub'>구독 정보 복사</button>
+</div>
+<a class='viewer' href='index.html'>폰뷰어 열기</a>
+<script>
+var VAPID_PUBLIC = 'BONElqdtsGAaoJHVBo2PcKSAOBcIivPPyKY9VRA2svvoQO0jwfUS8AEGYtK1qoxqyo_KZdDbTFCc19cJ15S_W8A';
+function urlB64ToUint8Array(b64) {
+  var pad = '='.repeat((4 - b64.length % 4) % 4);
+  var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  var arr = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+  return arr;
+}
+var statusEl = document.getElementById('status');
+var subEl = document.getElementById('sub');
+function setStatus(t) { statusEl.textContent = t; }
+async function currentSub() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+  var reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription();
+}
+async function refresh() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    setStatus('이 브라우저에서는 푸시를 쓸 수 없습니다. 홈 화면 아이콘으로 실행했는지 확인하세요.');
+    return;
+  }
+  try {
+    var sub = await currentSub();
+    if (sub) {
+      setStatus('구독됨 — 아래 정보를 복사해 전달하세요.');
+      subEl.value = JSON.stringify(sub.toJSON());
+    } else if (Notification.permission === 'denied') {
+      setStatus('알림이 차단돼 있습니다. 설정에서 이 앱의 알림을 허용하세요.');
+    } else {
+      setStatus('아직 구독 전입니다.');
+    }
+  } catch (e) { setStatus('상태 확인 실패: ' + e); }
+}
+document.getElementById('subscribe').addEventListener('click', async function () {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      setStatus('푸시를 쓸 수 없습니다. Safari에서 홈 화면에 추가한 뒤 아이콘으로 실행하세요.');
+      return;
+    }
+    var reg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    var perm = await Notification.requestPermission();
+    if (perm !== 'granted') { setStatus('알림 허용이 필요합니다.'); return; }
+    var sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC)
+      });
+    }
+    setStatus('구독됨 — 아래 정보를 복사해 전달하세요.');
+    subEl.value = JSON.stringify(sub.toJSON());
+  } catch (e) { setStatus('구독 실패: ' + e); }
+});
+document.getElementById('copy').addEventListener('click', async function () {
+  if (!subEl.value) { setStatus('먼저 구독하세요.'); return; }
+  try {
+    await navigator.clipboard.writeText(subEl.value);
+    setStatus('복사됐습니다. 그대로 붙여넣어 전달하세요.');
+  } catch (e) {
+    subEl.select();
+    document.execCommand('copy');
+    setStatus('복사됐습니다. 그대로 붙여넣어 전달하세요.');
+  }
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(refresh).catch(refresh);
+} else { refresh(); }
+</script>
+</body></html>
