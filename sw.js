@@ -1,5 +1,6 @@
 // 폰뷰어 웹 푸시 서비스워커 (2026-12-12 구축)
-// 푸시 본문은 "새 알람" 일반 문구만 받는다 (MES 상세 없음).
+// 푸시는 제목(알람 종류)만 표시하고 본문 문구는 없다
+// (2026-12-14 사용자 지시, MES 상세 없음).
 // 탭하면 payload의 url(뷰어 페이지)을 연다.
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(clients.claim()); });
@@ -9,7 +10,7 @@ self.addEventListener('push', function (e) {
   try { data = e.data ? e.data.json() : {}; } catch (err) { data = {}; }
   var title = data.title || '새 알람';
   var options = {
-    body: data.body || '폰뷰어에서 확인하세요',
+    body: data.body || '',
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     tag: data.tag || 'mes-push',
