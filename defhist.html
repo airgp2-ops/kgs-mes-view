@@ -14,9 +14,9 @@ th,td{padding:8px 7px;font-size:13px;text-align:left;border-bottom:1px solid #e5
 th{background:#1565c0;color:#fff;white-space:nowrap}
 .sum{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.7}
 .act{color:#555;font-size:12px}
-</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797848816';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
+</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797849056';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
 <h1>불량 이력 조회</h1>
-<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 19:25:02 · 규격만/호기만/둘 다 조회 가능</div>
+<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 19:30:02 · 규격만/호기만/둘 다 조회 가능</div>
 <div class='qbox'><div class='qrow'>
 <input id='q_size' placeholder='규격 5자리' maxlength='5' size='7' inputmode='numeric'>
 <input id='q_inch' placeholder='인치' maxlength='2' size='4' inputmode='numeric'>
@@ -50,7 +50,7 @@ function search(){
   if(mch&&r[2].toUpperCase()!==mch)return false;
   return true;});
  var by={},total=0;
- rows.forEach(function(r){var k=r[4]+' ('+r[3]+')';by[k]=(by[k]||0)+r[5];total+=r[5];});
+ rows.forEach(function(r){var k=r[4].indexOf('('+r[3]+')')>=0?r[4]:r[4]+' ('+r[3]+')';by[k]=(by[k]||0)+r[5];total+=r[5];});
  var sum=Object.keys(by).sort(function(a,b){return by[b]-by[a];})
   .map(function(k){return esc(k)+' '+by[k]+'본';}).join(' · ');
  function bars(title,obj,order){
@@ -133,7 +133,7 @@ function search(){
   rows.forEach(function(r){
    Object.keys(r[8]||{}).forEach(function(k){
     mc[r[2]]=mc[r[2]]||{};mc[r[2]][k+'조']=(mc[r[2]][k+'조']||0)+r[8][k];});
-   sd[r[1]]=sd[r[1]]||{};var dk=r[4]+' ('+r[3]+')';
+   sd[r[1]]=sd[r[1]]||{};var dk=r[4].indexOf('('+r[3]+')')>=0?r[4]:r[4]+' ('+r[3]+')';
    sd[r[1]][dk]=(sd[r[1]][dk]||0)+r[5];});
   var mks=Object.keys(mc).sort().slice(0,15);
   var sks=Object.keys(sd).sort(function(a,b){
@@ -157,6 +157,9 @@ function search(){
    '</td><td>'+esc(r[4])+' ('+esc(r[3])+')</td><td>'+esc(r[6])+
    '</td><td>'+r[5]+'</td><td class=act>'+esc(r[7])+'</td></tr>';}).join('');
  var gs=GSP.filter(function(g){
+  if(g[5]||g[6]){var tt=(g[1]+' '+g[2]).toUpperCase();
+   var topDef=Object.keys(by).sort(function(a,b){return by[b]-by[a];})[0]||'';
+   if(topDef&&tt.indexOf(topDef.split(' (')[0].toUpperCase().slice(0,4))>=0)return true;}
   var t=(g[1]+' '+g[3]+' '+g[4]).toUpperCase();
   if(size&&t.indexOf(size)<0)return false;
   if(pat&&t.indexOf(pat)<0)return false;
