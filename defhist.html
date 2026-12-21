@@ -13,18 +13,21 @@ border:1px solid #c9d2e0;border-radius:8px;box-sizing:border-box}
 background:#1565c0;color:#fff;border:0;border-radius:8px}
 .hrow{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;
 font-size:14px;line-height:1.55;word-break:keep-all}
+.gspec{font-size:16px;font-weight:800;margin:16px 2px 8px}
 .hrow .l1{font-weight:700}
 .hrow .l2{color:#333}
-.heat{overflow-x:auto}
-.heat table{border-collapse:collapse;background:#fff}
-.heat th,.heat td{padding:6px 8px;font-size:12px;text-align:center;
-border-bottom:1px solid #e5e9f0;white-space:nowrap}
+.heat{overflow:hidden;max-width:100%}
+.heat table{border-collapse:collapse;background:#fff;width:100%;
+table-layout:fixed}
+.heat th,.heat td{padding:5px 3px;font-size:11px;text-align:center;
+border-bottom:1px solid #e5e9f0;word-break:break-word;line-height:1.35}
 .heat th{background:#1565c0;color:#fff;text-align:left}
+.heat th:first-child{width:30%}
 .sum{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.7}
 .act{color:#555;font-size:12px}
-</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797852060';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
+</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797852457';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
 <h1>불량 이력 조회</h1>
-<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 20:20:02 · 규격만/호기만/둘 다 조회 가능</div>
+<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 20:25:02 · 규격만/호기만/둘 다 조회 가능</div>
 <div class='qbox'><div class='qrow'>
 <input id='q_size' placeholder='규격 22545' maxlength='5' inputmode='numeric'>
 <input id='q_inch' placeholder='인치 17' maxlength='2' inputmode='numeric'>
@@ -163,10 +166,13 @@ function search(){
    heat('호기×조',mks,['A조','B조','C조','D조'],function(r,c){return (mc[r]||{})[c]||0;})+
    heat('규격×불량종류 (상위)',sks,dcols,function(r,c){return (sd[r]||{})[c]||0;});
  }
+ var _gspec=null;
  document.getElementById('rows').innerHTML=rows.slice(0,500).map(function(r){
   var dn=r[4].indexOf('('+r[3]+')')>=0?r[4]:r[4]+' ('+r[3]+')';
   var dt=r[0].slice(0,4)+'-'+r[0].slice(4,6)+'-'+r[0].slice(6,8);
-  return '<div class=hrow><div class=l1>'+esc(r[1])+' · '+dt+' · '+
+  var head='';
+  if(r[1]!==_gspec){_gspec=r[1];head='<div class=gspec>'+esc(r[1])+'</div>';}
+  return head+'<div class=hrow><div class=l1>'+dt+' · '+
    esc(r[2])+'</div><div class=l2>'+esc(dn)+' · 로트 '+esc(r[6])+
    ' · '+r[5]+'본</div>'+
    (r[7]?'<div class=act>조치: '+esc(r[7])+'</div>':'')+'</div>';}).join('');
