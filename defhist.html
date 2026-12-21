@@ -5,10 +5,12 @@ body{font-family:-apple-system,'Malgun Gothic',sans-serif;margin:0;
 padding:18px 12px;background:#f5f7fa;color:#222}
 h1{font-size:20px;margin:4px 0 2px}.at{color:#666;font-size:13px;margin-bottom:12px}
 .qbox{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px}
-.qrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-input{font-size:16px;padding:8px;border:1px solid #bbb;border-radius:8px}
-button{font-size:16px;padding:8px 16px;border:0;border-radius:8px;
-background:#1565c0;color:#fff}
+.qrow{display:flex;gap:6px;flex-wrap:wrap}
+.qrow+.qrow{margin-top:6px}
+.qrow input{flex:1;min-width:90px;padding:10px;font-size:15px;
+border:1px solid #c9d2e0;border-radius:8px;box-sizing:border-box}
+.qrow button{padding:10px 18px;font-size:15px;font-weight:700;
+background:#1565c0;color:#fff;border:0;border-radius:8px}
 .hrow{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;
 font-size:14px;line-height:1.55;word-break:keep-all}
 .hrow .l1{font-weight:700}
@@ -20,14 +22,15 @@ border-bottom:1px solid #e5e9f0;white-space:nowrap}
 .heat th{background:#1565c0;color:#fff;text-align:left}
 .sum{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.7}
 .act{color:#555;font-size:12px}
-</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797851166';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
+</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797851682';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
 <h1>불량 이력 조회</h1>
-<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 20:05:02 · 규격만/호기만/둘 다 조회 가능</div>
+<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 20:10:02 · 규격만/호기만/둘 다 조회 가능</div>
 <div class='qbox'><div class='qrow'>
-<input id='q_size' placeholder='규격 5자리' maxlength='5' size='7' inputmode='numeric'>
-<input id='q_inch' placeholder='인치' maxlength='2' size='4' inputmode='numeric'>
-<input id='q_pat' placeholder='패턴' size='8'>
-<input id='q_mch' placeholder='호기 (예 B03)' size='8'>
+<input id='q_size' placeholder='규격 22545' maxlength='5' inputmode='numeric'>
+<input id='q_inch' placeholder='인치 17' maxlength='2' inputmode='numeric'>
+<input id='q_pat' placeholder='패턴 TA92'>
+</div><div class='qrow'>
+<input id='q_mch' placeholder='호기 B03'>
 <button onclick='search()'>조회</button>
 </div></div>
 <div class='sum' id='summary'>규격 또는 호기를 넣고 조회하세요.</div>
