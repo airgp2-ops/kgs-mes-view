@@ -14,9 +14,9 @@ th,td{padding:8px 7px;font-size:13px;text-align:left;border-bottom:1px solid #e5
 th{background:#1565c0;color:#fff;white-space:nowrap}
 .sum{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.7}
 .act{color:#555;font-size:12px}
-</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797847929';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
+</style><meta http-equiv='Cache-Control' content='no-cache'><script id='rfr'>var _pb='1797848168';function _rf(){try{var u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString());}catch(e){location.reload();}}function _ck(){try{fetch(location.pathname+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf(_pb)<0)_rf();}).catch(function(){});}catch(e){}}setTimeout(_ck,5000);setInterval(_ck,150000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_ck();});window.addEventListener('pageshow',function(){_ck();});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||/^(https?:|#|javascript:)/i.test(h))return;if(h.indexOf('.html')<0)return;e.preventDefault();try{var u=new URL(h,location.href);u.searchParams.set('r',Date.now());location.href=u.toString();}catch(x){location.href=h;}});</script></head><body>
 <h1>불량 이력 조회</h1>
-<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 19:10:02 · 규격만/호기만/둘 다 조회 가능</div>
+<div class='at'>최근 1년 공식 FP · 갱신 2026-12-21 19:15:02 · 규격만/호기만/둘 다 조회 가능</div>
 <div class='qbox'><div class='qrow'>
 <input id='q_size' placeholder='규격 5자리' maxlength='5' size='7' inputmode='numeric'>
 <input id='q_inch' placeholder='인치' maxlength='2' size='4' inputmode='numeric'>
@@ -44,7 +44,7 @@ function search(){
  var mch=document.getElementById('q_mch').value.trim().toUpperCase();
  var rows=DATA.filter(function(r){
   var spec=r[1].toUpperCase();
-  if(size&&spec.indexOf(size)<0)return false;
+  if(size&&spec.replace(/[^0-9]/g,'').indexOf(size.replace(/[^0-9]/g,''))<0)return false;
   if(inch&&spec.indexOf('R'+inch)<0)return false;
   if(pat&&spec.indexOf(pat)<0)return false;
   if(mch&&r[2].toUpperCase()!==mch)return false;
@@ -79,7 +79,39 @@ function search(){
  var gapTxt=gaps.length?('발생일 '+dks.length+'일 · 평균 간격 '+
   (gaps.reduce(function(x,y){return x+y;},0)/gaps.length).toFixed(1)+'일 · 최대 '+
   Math.max.apply(null,gaps)+'일'):'발생일 '+dks.length+'일';
+ var concl=[];
+ if(total<30){concl.push('표본 부족 ('+total+'본) — 패턴 단정 불가');}
+ else{
+  function topShare(obj,label){
+   var ks=Object.keys(obj).sort(function(a,b){return obj[b]-obj[a];});
+   if(ks.length&&obj[ks[0]]/total>=0.4)
+    concl.push(label+' '+ks[0]+' 몰림 '+obj[ks[0]]+'본('+Math.round(obj[ks[0]]/total*100)+'%)');}
+  topShare(season,'계절');topShare(mchd,'호기');topShare(crew,'조');
+  var now2=new Date(),r30b=0,p30b=0;
+  rows.forEach(function(r){var d=new Date(+r[0].slice(0,4),+r[0].slice(4,6)-1,+r[0].slice(6,8));
+   var age=(now2-d)/86400000;if(age<=30)r30b+=r[5];else if(age<=60)p30b+=r[5];});
+  if(p30b>=5&&r30b>=p30b*1.5)concl.push('최근 30일 증가 '+r30b+'본 (이전 30일 '+p30b+'본)');
+  if(p30b>=5&&r30b<=p30b*0.5)concl.push('최근 30일 감소 '+r30b+'본 (이전 30일 '+p30b+'본)');
+ }
+ var pareto='',cum=0;
+ Object.keys(by).sort(function(a,b){return by[b]-by[a];}).slice(0,8).forEach(function(k){
+  cum+=by[k];pareto+=esc(k)+' '+by[k]+'본(누적 '+Math.round(cum/Math.max(total,1)*100)+'%) · ';});
+ var mks2=Object.keys(mon).sort(),mvals=mks2.map(function(k){return mon[k];});
+ var mean=mvals.length?mvals.reduce(function(x,y){return x+y;},0)/mvals.length:0;
+ var sd=mvals.length?Math.sqrt(mvals.reduce(function(x,y){return x+(y-mean)*(y-mean);},0)/mvals.length):0;
+ var ucl=mean+3*sd;
+ var mx2=Math.max.apply(null,mvals.concat([ucl,1]));
+ var pts=mvals.map(function(v,i){return (30+i*(640/Math.max(mvals.length-1,1)))+','+(150-v/mx2*130);}).join(' ');
+ var lineSvg=mvals.length>1?'<svg viewBox="0 0 700 180" style="width:100%;background:#fff">'+
+  '<line x1="30" y1="'+(150-mean/mx2*130)+'" x2="670" y2="'+(150-mean/mx2*130)+'" stroke="#888" stroke-dasharray="4"/>'+
+  '<line x1="30" y1="'+(150-ucl/mx2*130)+'" x2="670" y2="'+(150-ucl/mx2*130)+'" stroke="#c62828" stroke-dasharray="4"/>'+
+  '<polyline points="'+pts+'" fill="none" stroke="#1565c0" stroke-width="2.5"/>'+
+  mvals.map(function(v,i){return '<circle cx="'+(30+i*(640/Math.max(mvals.length-1,1)))+'" cy="'+(150-v/mx2*130)+'" r="3" fill="'+(v>ucl?'#c62828':'#1565c0')+'"/><text x="'+(30+i*(640/Math.max(mvals.length-1,1)))+'" y="170" font-size="11" text-anchor="middle">'+mks2[i].slice(2)+'</text><text x="'+(30+i*(640/Math.max(mvals.length-1,1)))+'" y="'+(140-v/mx2*130)+'" font-size="11" text-anchor="middle">'+v+'</text>';}).join('')+
+  '</svg><div class=act>월별 추이(런차트) · 점선=평균 '+mean.toFixed(1)+'본, 붉은 점선=관리한계(평균+3σ) '+ucl.toFixed(1)+'본</div>':'';
  document.getElementById('summary').innerHTML=
+  '<div style="font-size:17px"><b>패턴: '+(concl.length?esc(concl.slice(0,2).join(' · ')):'뚜렷한 몰림 없음')+'</b></div>'+
+  lineSvg+
+  '<div><b>파레토</b> '+pareto+'</div>'+
   '<b>총 '+total+'본 · 묶음 '+rows.length+'건</b> '+(total<30?'(표본 작음 — 본수만 표시)':'')+
   '<br>'+(sum||'해당 이력 없음')+'<br>'+gapTxt+
   bars('월별 추이',mon,Object.keys(mon).sort())+
